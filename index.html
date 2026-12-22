@@ -346,6 +346,139 @@
         height: 280px;
       }
     }
+
+    .product-card {
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: border-color .2s, transform .2s;
+    }
+
+    .product-card:hover,
+    .product-card:focus-visible {
+      border-color: #c8cbbd;
+      outline: none;
+      transform: translateY(-3px);
+    }
+
+    .product-hint {
+      display: block;
+      margin-top: 10px;
+      color: #94714f;
+      font-size: 11px;
+      letter-spacing: .5px;
+    }
+
+    .product-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(20, 30, 24, .68);
+    }
+
+    .product-modal.is-open {
+      display: flex;
+    }
+
+    .product-modal-panel {
+      position: relative;
+      width: min(850px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #faf9f5;
+    }
+
+    .product-modal-image {
+      width: 100%;
+      height: 100%;
+      min-height: 420px;
+      object-fit: cover;
+      background: #eeece4;
+    }
+
+    .product-modal-content {
+      padding: 42px 34px;
+    }
+
+    .product-modal-content h2 {
+      font-family: Georgia, serif;
+      font-size: 34px;
+      font-weight: normal;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .product-modal-content p,
+    .product-modal-content li {
+      color: #636c61;
+      font-size: 13px;
+    }
+
+    .product-modal-content h3 {
+      margin: 22px 0 7px;
+      font-size: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .product-modal-content ul {
+      padding-left: 18px;
+    }
+
+    .modal-price {
+      display: block;
+      margin: 18px 0;
+      font-size: 20px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      z-index: 1;
+      border: 0;
+      background: #faf9f5;
+      color: #26372d;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .demo-note {
+      margin-top: 12px;
+      font-size: 11px !important;
+      color: #94714f !important;
+    }
+
+    .bag-message {
+      min-height: 20px;
+      margin-top: 10px;
+      color: #304b3c !important;
+      font-weight: bold;
+    }
+
+    @media (max-width: 650px) {
+      .product-modal-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .product-modal-image {
+        min-height: 230px;
+        max-height: 280px;
+      }
+
+      .product-modal-content {
+        padding: 28px 24px;
+      }
+    }
+
   </style>
 </head>
 
@@ -398,7 +531,7 @@
 
       <div class="products">
 
-        <article class="product-card" onclick="gtag('event', 'product_card_click', { product_name: 'Vitamin C Serum', event_category: 'engagement' });">
+        <article class="product-card" role="button" tabindex="0" onclick="openProduct(0)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProduct(0);}">
           <div class="product-image">
             <img src="https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=500&q=75" alt="Vitamin C skincare serum bottle">
           </div>
@@ -409,7 +542,7 @@
           </div>
         </article>
 
-        <article class="product-card" onclick="gtag('event', 'product_card_click', { product_name: 'Hydration Serum', event_category: 'engagement' });">
+        <article class="product-card" role="button" tabindex="0" onclick="openProduct(1)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProduct(1);}">
           <div class="product-image">
            <img src="https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd?auto=format&fit=crop&w=600&q=75" alt="Hydrating skincare product">
           </div>
@@ -420,7 +553,7 @@
           </div>
         </article>
 
-        <article class="product-card" onclick="gtag('event', 'product_card_click', { product_name: 'Niacinamide Serum', event_category: 'engagement' });">
+        <article class="product-card" role="button" tabindex="0" onclick="openProduct(2)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProduct(2);}">
           <div class="product-image">
             <img src="https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?auto=format&fit=crop&w=700&q=80" alt="Niacinamide skincare product">
           </div>
@@ -431,7 +564,7 @@
           </div>
         </article>
 
-        <article class="product-card" onclick="gtag('event', 'product_card_click', { product_name: 'Daily Moisturiser', event_category: 'engagement' });">
+        <article class="product-card" role="button" tabindex="0" onclick="openProduct(3)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProduct(3);}">
           <div class="product-image">
             <img src="https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=500&q=75" alt="Skincare moisturiser product">
           </div>
@@ -521,6 +654,126 @@
       are illustrative and are not available for purchase.
     </div>
   </footer>
+
+
+  <div class="product-modal" id="product-modal" aria-hidden="true" onclick="if(event.target===this)closeProduct()">
+    <div class="product-modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-product-name">
+      <button class="modal-close" type="button" aria-label="Close product details" onclick="closeProduct()">&times;</button>
+      <img class="product-modal-image" id="modal-product-image" src="" alt="">
+      <div class="product-modal-content">
+        <div class="eyebrow">BEAUTYGROWTH COLLECTION</div>
+        <h2 id="modal-product-name"></h2>
+        <p id="modal-product-description"></p>
+        <strong class="modal-price" id="modal-product-price"></strong>
+        <h3>Key ingredients</h3>
+        <ul id="modal-product-ingredients"></ul>
+        <h3>How to use</h3>
+        <p id="modal-product-usage"></p>
+        <button class="button" id="add-to-bag" type="button" onclick="addToDemoBag()">ADD TO BAG</button>
+        <p class="bag-message" id="bag-message" aria-live="polite"></p>
+        <p class="demo-note">Demo experience only. This product is illustrative and cannot be purchased.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const beautyProducts = [
+      {
+        name: "Vitamin C Serum",
+        image: "https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=500&q=75",
+        description: "A lightweight brightening serum concept for a simple morning skincare routine.",
+        price: "₹599",
+        ingredients: ["Vitamin C", "Hyaluronic acid"],
+        usage: "Apply a few drops to clean, dry skin. Follow with moisturiser and sunscreen during the day."
+      },
+      {
+        name: "Hydration Serum",
+        image: "https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd?auto=format&fit=crop&w=600&q=75",
+        description: "A hydrating serum concept designed to fit into an everyday skincare routine.",
+        price: "₹499",
+        ingredients: ["Hyaluronic acid", "Glycerin"],
+        usage: "Apply a few drops to slightly damp skin, then follow with moisturiser."
+      },
+      {
+        name: "Niacinamide Serum",
+        image: "https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?auto=format&fit=crop&w=700&q=80",
+        description: "A simple daily serum concept for a balanced-looking skincare routine.",
+        price: "₹549",
+        ingredients: ["Niacinamide", "Zinc PCA"],
+        usage: "Apply a few drops after cleansing. Follow with moisturiser and use sunscreen during the day."
+      },
+      {
+        name: "Daily Moisturiser",
+        image: "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=500&q=75",
+        description: "An everyday moisturiser concept to complete a basic skincare routine.",
+        price: "₹399",
+        ingredients: ["Glycerin", "Ceramides"],
+        usage: "Apply evenly to clean skin in the morning and evening."
+      }
+    ];
+
+    let demoBagCount = 0;
+    let selectedProduct = null;
+
+    function openProduct(index) {
+      selectedProduct = beautyProducts[index];
+      if (typeof gtag === "function") {
+        gtag("event", "product_card_click", {
+          product_name: selectedProduct.name,
+          event_category: "engagement"
+        });
+      }
+
+      document.getElementById("modal-product-image").src = selectedProduct.image;
+      document.getElementById("modal-product-image").alt = selectedProduct.name;
+      document.getElementById("modal-product-name").textContent = selectedProduct.name;
+      document.getElementById("modal-product-description").textContent = selectedProduct.description;
+      document.getElementById("modal-product-price").textContent = selectedProduct.price;
+      document.getElementById("modal-product-usage").textContent = selectedProduct.usage;
+
+      const ingredients = document.getElementById("modal-product-ingredients");
+      ingredients.textContent = "";
+      selectedProduct.ingredients.forEach(function(ingredient) {
+        const item = document.createElement("li");
+        item.textContent = ingredient;
+        ingredients.appendChild(item);
+      });
+
+      document.getElementById("bag-message").textContent = "";
+      document.getElementById("add-to-bag").textContent = "ADD TO BAG";
+      const modal = document.getElementById("product-modal");
+      modal.classList.add("is-open");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      document.getElementById("modal-product-name").focus?.();
+    }
+
+    function closeProduct() {
+      const modal = document.getElementById("product-modal");
+      modal.classList.remove("is-open");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    function addToDemoBag() {
+      if (!selectedProduct) return;
+      demoBagCount += 1;
+      document.getElementById("bag-message").textContent =
+        selectedProduct.name + " added to your demo bag. Items in bag: " + demoBagCount + ".";
+      document.getElementById("add-to-bag").textContent = "ADD ANOTHER";
+      if (typeof gtag === "function") {
+        gtag("event", "add_to_demo_bag", {
+          product_name: selectedProduct.name,
+          value: Number(selectedProduct.price.replace(/[^0-9]/g, "")),
+          currency: "INR"
+        });
+      }
+    }
+
+    document.addEventListener("keydown", function(event) {
+      if (event.key === "Escape") closeProduct();
+    });
+  </script>
 
 </body>
 </html>
