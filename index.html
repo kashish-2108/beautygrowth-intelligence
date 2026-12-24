@@ -252,10 +252,25 @@
       gap: 25px;
     }
 
+    .journal-card {
+      cursor: pointer;
+      padding-bottom: 12px;
+      border: 1px solid transparent;
+      transition: transform .2s, border-color .2s;
+    }
+
+    .journal-card:hover,
+    .journal-card:focus-visible {
+      transform: translateY(-3px);
+      border-color: #c8cbbd;
+      outline: none;
+    }
+
     .journal-card img {
       width: 100%;
       height: 230px;
       object-fit: cover;
+      display: block;
     }
 
     .journal-card h3 {
@@ -464,7 +479,67 @@
       font-weight: bold;
     }
 
+    .article-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1001;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(20, 30, 24, .68);
+    }
+
+    .article-modal.is-open {
+      display: flex;
+    }
+
+    .article-panel {
+      position: relative;
+      width: min(760px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #faf9f5;
+      padding: 42px;
+    }
+
+    .article-panel img {
+      width: 100%;
+      max-height: 300px;
+      object-fit: cover;
+      margin: 18px 0;
+    }
+
+    .article-panel h2 {
+      font-family: Georgia, serif;
+      font-size: 34px;
+      font-weight: normal;
+      line-height: 1.2;
+      margin: 8px 40px 12px 0;
+    }
+
+    .article-panel p {
+      color: #636c61;
+      font-size: 14px;
+      margin: 0 0 15px;
+    }
+
+    .article-panel .article-note {
+      border-top: 1px solid #e4e2d9;
+      padding-top: 14px;
+      font-size: 11px;
+      color: #94714f;
+    }
+
     @media (max-width: 650px) {
+      .article-panel {
+        padding: 28px 22px;
+      }
+
+      .article-panel h2 {
+        font-size: 28px;
+      }
+
       .product-modal-panel {
         grid-template-columns: 1fr;
       }
@@ -580,12 +655,12 @@
 
     <section class="section about" id="about">
 
-      <div class="about-image">
+      <a class="about-image" href="#journal" aria-label="Explore skincare articles">
         <img
           src="https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=600&q=75"
           alt="Skincare and beauty products"
         >
-      </div>
+      </a>
 
       <div class="about-text">
         <div class="eyebrow">ABOUT BEAUTYGROWTH</div>
@@ -619,22 +694,25 @@
 
       <div class="journal-grid">
 
-        <article class="journal-card">
+        <article class="journal-card" role="button" tabindex="0" onclick="openArticle(0)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openArticle(0);}">
           <img src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=700&q=80" alt="Skincare facial routine">
           <h3>Building a simple skincare routine</h3>
           <p>A beginner's guide to everyday skincare habits.</p>
+          <span class="product-hint">READ ARTICLE →</span>
         </article>
 
-        <article class="journal-card">
+        <article class="journal-card" role="button" tabindex="0" onclick="openArticle(1)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openArticle(1);}">
           <img src="https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd?auto=format&fit=crop&w=700&q=80" alt="Skincare serum products">
           <h3>Understanding skincare ingredients</h3>
           <p>Learn about the ingredients found in skincare products.</p>
+          <span class="product-hint">READ ARTICLE →</span>
         </article>
 
-        <article class="journal-card">
+        <article class="journal-card" role="button" tabindex="0" onclick="openArticle(2)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openArticle(2);}">
           <img src="https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?auto=format&fit=crop&w=700&q=80" alt="Skincare product collection">
           <h3>Why daily skincare matters</h3>
           <p>Explore the basics of building a consistent routine.</p>
+          <span class="product-hint">READ ARTICLE →</span>
         </article>
 
       </div>
@@ -655,6 +733,17 @@
     </div>
   </footer>
 
+
+  <div class="article-modal" id="article-modal" aria-hidden="true" onclick="if(event.target===this)closeArticle()">
+    <article class="article-panel" role="dialog" aria-modal="true" aria-labelledby="article-title">
+      <button class="modal-close" type="button" aria-label="Close article" onclick="closeArticle()">&times;</button>
+      <div class="eyebrow">THE BEAUTY JOURNAL</div>
+      <h2 id="article-title"></h2>
+      <img id="article-image" src="" alt="">
+      <div id="article-body"></div>
+      <p class="article-note">BeautyGrowth educational content. This article is general information, not personal medical advice. Consult a qualified professional for individual skin concerns.</p>
+    </article>
+  </div>
 
   <div class="product-modal" id="product-modal" aria-hidden="true" onclick="if(event.target===this)closeProduct()">
     <div class="product-modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-product-name">
@@ -712,8 +801,73 @@
       }
     ];
 
+    const beautyArticles = [
+      {
+        title: "Building a simple skincare routine",
+        image: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=900&q=80",
+        paragraphs: [
+          "A skincare routine does not need to be complicated. A few consistent steps can help you care for your skin without filling your shelf with products.",
+          "In the morning, start with a gentle cleanser if your skin needs it. Follow with a moisturiser that feels comfortable, then apply a broad-spectrum sunscreen. Sunscreen is an important part of daytime skin care.",
+          "In the evening, cleanse to remove sunscreen, makeup and the day's build-up. Apply moisturiser afterwards. If you choose to add a serum or treatment, introduce one product at a time and follow its label directions.",
+          "Give a new routine time and pay attention to how your skin responds. If a product causes persistent irritation, stop using it and seek advice from a qualified dermatologist."
+        ]
+      },
+      {
+        title: "Understanding skincare ingredients",
+        image: "https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd?auto=format&fit=crop&w=900&q=80",
+        paragraphs: [
+          "Skincare labels can feel confusing, especially when several ingredients appear on the front of a product. Learning a few common ingredient names can make it easier to compare products.",
+          "Glycerin and hyaluronic acid are humectants. They help attract and hold water in the outer layer of the skin. They are often included in hydrating serums and moisturisers.",
+          "Niacinamide is a form of vitamin B3 used in many skincare formulas. Vitamin C is an antioxidant ingredient commonly included in products designed to improve the appearance of uneven tone.",
+          "The formula, concentration and your own skin response all matter. More ingredients or a higher percentage does not automatically mean a product is better. Read product directions and introduce new products gradually."
+        ]
+      },
+      {
+        title: "Why daily skincare matters",
+        image: "https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?auto=format&fit=crop&w=900&q=80",
+        paragraphs: [
+          "Consistency is often more useful than having a long list of skincare products. A simple routine can make it easier to remember the basics and notice how your skin responds.",
+          "Cleansing helps remove sweat, excess oil, sunscreen and dirt. Moisturiser helps support the skin barrier and reduce dryness. During the day, broad-spectrum sunscreen helps protect skin from ultraviolet radiation.",
+          "Choose products based on your skin's needs, comfort and budget. You do not need to follow every trend or use every active ingredient you see online.",
+          "If you have a skin condition, ongoing irritation or are unsure which products are suitable, speak with a qualified dermatologist."
+        ]
+      }
+    ];
+
     let demoBagCount = 0;
     let selectedProduct = null;
+
+    function openArticle(index) {
+      const article = beautyArticles[index];
+      if (!article) return;
+      document.getElementById("article-title").textContent = article.title;
+      document.getElementById("article-image").src = article.image;
+      document.getElementById("article-image").alt = article.title;
+      const body = document.getElementById("article-body");
+      body.textContent = "";
+      article.paragraphs.forEach(function(paragraph) {
+        const p = document.createElement("p");
+        p.textContent = paragraph;
+        body.appendChild(p);
+      });
+      if (typeof gtag === "function") {
+        gtag("event", "blog_article_open", {
+          article_title: article.title,
+          event_category: "engagement"
+        });
+      }
+      const modal = document.getElementById("article-modal");
+      modal.classList.add("is-open");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeArticle() {
+      const modal = document.getElementById("article-modal");
+      modal.classList.remove("is-open");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
 
     function openProduct(index) {
       selectedProduct = beautyProducts[index];
@@ -771,7 +925,10 @@
     }
 
     document.addEventListener("keydown", function(event) {
-      if (event.key === "Escape") closeProduct();
+      if (event.key === "Escape") {
+        closeProduct();
+        closeArticle();
+      }
     });
   </script>
 
